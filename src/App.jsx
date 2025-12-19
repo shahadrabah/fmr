@@ -18,7 +18,6 @@ export default function App() {
 
   const [expenses, setExpenses] = useState(emptyExpenses);
 
-  /* 🔁 تصفير المصروفات عند Reload */
   useEffect(() => {
     setExpenses(emptyExpenses);
   }, []);
@@ -30,6 +29,24 @@ export default function App() {
     }
   };
 
+
+// =============================
+  const getAuthCode = () => {
+    my.getAuthCode({
+  scopes: ['auth_base'],
+  success: (res) => {
+    my.alert({
+      content: res.authCode,
+    });
+  },
+  fail: (res) => {
+      console.log(res.authErrorScopes)
+  },
+});
+  }
+// =============================
+
+
   const handleLogout = () => {
     localStorage.removeItem("username");
     setLoggedIn(false);
@@ -37,7 +54,6 @@ export default function App() {
     setExpenses(emptyExpenses);
   };
 
-  /* ❌ منع الأرقام السالبة */
   const handleChange = (e) => {
     const value = Math.max(0, Number(e.target.value));
     setExpenses({
@@ -54,7 +70,6 @@ export default function App() {
 
   const monthlyTotal = weeklyTotal * 4;
 
-  /* ---------- LOGIN PAGE ---------- */
   if (!loggedIn) {
     return (
       <div className="container login">
@@ -65,12 +80,12 @@ export default function App() {
           value={username}
           onChange={(e) => setUsername(e.target.value)}
         />
+        
         <button onClick={handleLogin}>دخول</button>
       </div>
     );
   }
 
-  /* ---------- MAIN APP ---------- */
   return (
     <div className="container">
       <div className="header">
@@ -86,7 +101,6 @@ export default function App() {
         <label>مصروف التنقل</label>
         <input
           type="number"
-          min="0"
           name="transport"
           value={expenses.transport}
           onChange={handleChange}
@@ -97,7 +111,6 @@ export default function App() {
         <label>مصروف المكياج</label>
         <input
           type="number"
-          min="0"
           name="makeup"
           value={expenses.makeup}
           onChange={handleChange}
@@ -105,10 +118,9 @@ export default function App() {
       </div>
 
       <div className="card">
-        <label>مصروف المشتريات الغذائية</label>
+        <label>مصروف الغذاء</label>
         <input
           type="number"
-          min="0"
           name="food"
           value={expenses.food}
           onChange={handleChange}
@@ -119,7 +131,6 @@ export default function App() {
         <label>مصروف العلاج</label>
         <input
           type="number"
-          min="0"
           name="medical"
           value={expenses.medical}
           onChange={handleChange}
@@ -135,10 +146,11 @@ export default function App() {
 
         {weeklyTotal > 50 && (
           <div className="warning">
-            ⚠️ المصروف ارتفع جداً، يجب الاقتصاد الأسبوع القادم
+            ⚠️ المصروف ارتفع، حاولي الاقتصاد
           </div>
         )}
       </div>
     </div>
   );
 }
+
