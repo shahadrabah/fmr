@@ -16,24 +16,11 @@ export default function App() {
     medical: 0,
   };
 
-  const [expenses, setExpenses] = useState(emptyExpenses);
-
-  useEffect(() => {
-    setExpenses(emptyExpenses);
-  }, []);
-
-  const handleLogin = () => {
-    if (username.trim() !== "") {
-      localStorage.setItem("username", username);
-      setLoggedIn(true);
-    }
-  };
 
 
-// =============================
-  const getAuthCode = () => {
-    my.getAuthCode({
-  scopes: ['auth_base'],
+function test(){
+  my.getAuthCode({
+  scopes: ['auth_base', 'USER_ID'],
   success: (res) => {
     my.alert({
       content: res.authCode,
@@ -43,9 +30,70 @@ export default function App() {
       console.log(res.authErrorScopes)
   },
 });
-  }
-// =============================
+}
 
+
+
+
+
+
+
+
+
+
+
+  const [expenses, setExpenses] = useState(emptyExpenses);
+
+  useEffect(() => {
+    setExpenses(emptyExpenses);
+    
+    // إضافة script Hylid Bridge ديناميكياً
+    const script = document.createElement('script');
+    // script.src = 'https://cdn.marmot-cloud.com/npm/hylid-bridge/2.10.0/index.js';
+    script.async = true;
+    script.onload = () => {
+      console.log('Hylid Bridge loaded successfully');
+      // يمكنك استدعاء دوال المكتبة هنا بعد تحميلها
+    };
+    script.onerror = () => {
+      console.error('Failed to load Hylid Bridge');
+    };
+    
+    document.body.appendChild(script);
+    
+    // تنظيف عند unmount
+    return () => {
+      if (document.body.contains(script)) {
+        document.body.removeChild(script);
+      }
+    };
+  }, []);
+
+  const handleLogin = () => {
+    if (username.trim() !== "") {
+      localStorage.setItem("username", username);
+      setLoggedIn(true);
+    }
+  };
+
+  const getAuthCode = () => {
+    if (typeof my === "undefined") {
+      alert("Auth يعمل فقط داخل QI Mini App");
+      return;
+    }
+
+    my.getAuthCode({
+      scopes: ["auth_base"],
+      success: (res) => {
+        my.alert({
+          content: res.authCode,
+        });
+      },
+      fail: (res) => {
+        console.log(res.authErrorScopes);
+      },
+    });
+  };
 
   const handleLogout = () => {
     localStorage.removeItem("username");
@@ -72,85 +120,110 @@ export default function App() {
 
   if (!loggedIn) {
     return (
-      <div className="container login">
-        <h1>💗 أهلاً بيچ</h1>
-        <input
-          type="text"
-          placeholder="اسمچ"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-        />
-        
-        <button onClick={handleLogin}>دخول</button>
+      <div className="phone">
+        <div className="phone-header">Mini App</div>
+
+        <div className="container login">
+          <h2>💗 أهلاً بيچ</h2>
+
+          <input
+            type="text"
+            placeholder="اسمچ"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+          />
+
+          <button onClick={handleLogin}>دخول عادي</button>
+
+          <button className="phone-login-btn" onClick={getAuthCode}>
+            تسجيل الدخول برقم الهاتف
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="container">
-      <div className="header">
-        <span>👋 {username}</span>
-        <button className="logout" onClick={handleLogout}>
-          خروج
-        </button>
-      </div>
+    
+    <div className="phone">
 
-      <h1>💗 مصروفاتي</h1>
+      
+      <button onClick={()=> test()}>Auth</button>
 
-      <div className="card">
-        <label>مصروف التنقل</label>
-        <input
-          type="number"
-          name="transport"
-          value={expenses.transport}
-          onChange={handleChange}
-        />
-      </div>
 
-      <div className="card">
-        <label>مصروف المكياج</label>
-        <input
-          type="number"
-          name="makeup"
-          value={expenses.makeup}
-          onChange={handleChange}
-        />
-      </div>
 
-      <div className="card">
-        <label>مصروف الغذاء</label>
-        <input
-          type="number"
-          name="food"
-          value={expenses.food}
-          onChange={handleChange}
-        />
-      </div>
 
-      <div className="card">
-        <label>مصروف العلاج</label>
-        <input
-          type="number"
-          name="medical"
-          value={expenses.medical}
-          onChange={handleChange}
-        />
-      </div>
 
-      <div className="result">
-        <p>المصروف الأسبوعي</p>
-        <h2>${weeklyTotal}</h2>
+      <div className="phone-header">Mini App</div>
 
-        <p>المصروف الشهري</p>
-        <h3>${monthlyTotal}</h3>
+      <div className="container">
+        <div className="header">
+          <span>👋 {username}</span>
+          <button className="logout" onClick={handleLogout}>
+            خروج
+          </button>
+        </div>
 
-        {weeklyTotal > 50 && (
-          <div className="warning">
-            ⚠️ المصروف ارتفع، حاولي الاقتصاد
-          </div>
-        )}
+        <h1>💗 مصروفاتي</h1>
+
+        <div className="card">
+          <label>مصروف التنقل</label>
+          <input
+            type="number"
+            name="transport"
+            value={expenses.transport}
+            onChange={handleChange}
+          />
+        </div>
+
+        <div className="card">
+          <label>مصروف المكياج</label>
+          <input
+            type="number"
+            name="makeup"
+            value={expenses.makeup}
+            onChange={handleChange}
+          />
+        </div>
+
+        <div className="card">
+          <label>مصروف الغذاء</label>
+          <input
+            type="number"
+            name="food"
+            value={expenses.food}
+            onChange={handleChange}
+          />
+        </div>
+
+        <div className="card">
+          <label>مصروف العلاج</label>
+          <input
+            type="number"
+            name="medical"
+            value={expenses.medical}
+            onChange={handleChange}
+          />
+        </div>
+
+        <div className="result">
+          <p>المصروف الأسبوعي</p>
+          <h2>${weeklyTotal}</h2>
+
+          <p>المصروف الشهري</p>
+          <h3>${monthlyTotal}</h3>
+
+          {weeklyTotal > 50 && (
+            <div className="warning">
+              ⚠️ المصروف ارتفع، حاولي الاقتصاد
+            </div>
+
+            
+
+
+          )}
+        </div>
       </div>
     </div>
   );
 }
-
