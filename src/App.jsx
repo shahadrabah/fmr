@@ -81,7 +81,7 @@ export default function App() {
     my.getAuthCode({
       scopes: ["auth_base", "USER_ID"],
       success: (res) => {
-        // Send authCode to merchant backend
+        // Send res.authCode to merchant backend
         my.request({
           url: "https://merchant.com/api/auth",
           method: "POST",
@@ -89,9 +89,6 @@ export default function App() {
             authCode: res.authCode,
           },
         });
-
-        // Optional: mark user as logged in
-        setLoggedIn(true);
       },
       fail: (err) => {
         console.log("Authorization failed:", err.authErrorScopes);
@@ -116,10 +113,7 @@ export default function App() {
   };
 
   const weeklyTotal =
-    expenses.transport +
-    expenses.makeup +
-    expenses.food +
-    expenses.medical;
+    expenses.transport + expenses.makeup + expenses.food + expenses.medical;
 
   const monthlyTotal = weeklyTotal * 4;
 
@@ -143,10 +137,7 @@ export default function App() {
           </button> */}
 
           {/* NEW BUTTON */}
-          <button
-            className="phone-login-btn"
-            onClick={handleAuthWithUserId}
-          >
+          <button className="phone-login-btn" onClick={handleAuthWithUserId}>
             Login
           </button>
         </div>
@@ -216,9 +207,7 @@ export default function App() {
           <h3>${monthlyTotal}</h3>
 
           {weeklyTotal > 50 && (
-            <div className="warning">
-              ⚠️ المصروف ارتفع، حاولي الاقتصاد
-            </div>
+            <div className="warning">⚠️ المصروف ارتفع، حاولي الاقتصاد</div>
           )}
         </div>
       </div>
