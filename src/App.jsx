@@ -133,7 +133,7 @@ export default function App() {
           </button> */}
 
           <button className="phone-login-btn" onClick={handleAuthWithUserId}>
-            Auth
+            Login
           </button>
         </div>
       </div>
