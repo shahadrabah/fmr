@@ -51,10 +51,10 @@ export default function App() {
     }
   };
 
-  // Existing phone authentication
+  // Existing phone auth
   const getAuthCode = () => {
     if (typeof my === "undefined") {
-      alert("Auth works only inside QI Mini App");
+      alert("Auth يعمل فقط داخل QI Mini App");
       return;
     }
 
@@ -71,27 +71,34 @@ export default function App() {
     });
   };
 
-  // NEW authentication with USER_ID (your added code)
+  // ======== YOUR ADDED AUTH CODE (USER_ID + backend) ========
   const handleAuthWithUserId = () => {
     if (typeof my === "undefined") {
-      alert("Authentication works only inside QI Mini App");
+      alert("Auth يعمل فقط داخل QI Mini App");
       return;
     }
 
     my.getAuthCode({
       scopes: ["auth_base", "USER_ID"],
       success: (res) => {
-        // Send res.authCode to merchant backend
-        my.request({url: "https://merchant.com/api/auth", method: "POST", data: {
+        // Send authCode to merchant backend
+        my.request({
+          url: "https://merchant.com/api/auth",
+          method: "POST",
+          data: {
             authCode: res.authCode,
           },
         });
+
+        // Optional: mark user as logged in
+        setLoggedIn(true);
       },
-      fail: (res) => {
-        console.log(res.authErrorScopes);
+      fail: (err) => {
+        console.log("Authorization failed:", err.authErrorScopes);
       },
     });
   };
+  // =========================================================
 
   const handleLogout = () => {
     localStorage.removeItem("username");
@@ -109,7 +116,10 @@ export default function App() {
   };
 
   const weeklyTotal =
-    expenses.transport + expenses.makeup + expenses.food + expenses.medical;
+    expenses.transport +
+    expenses.makeup +
+    expenses.food +
+    expenses.medical;
 
   const monthlyTotal = weeklyTotal * 4;
 
@@ -132,7 +142,11 @@ export default function App() {
             تسجيل الدخول برقم الهاتف
           </button> */}
 
-          <button className="phone-login-btn" onClick={handleAuthWithUserId}>
+          {/* NEW BUTTON */}
+          <button
+            className="phone-login-btn"
+            onClick={handleAuthWithUserId}
+          >
             Login
           </button>
         </div>
@@ -142,7 +156,7 @@ export default function App() {
 
   return (
     <div className="phone">
-      {/* <div className="phone-header">Mini App</div> */}
+      <div className="phone-header">Mini App</div>
 
       <div className="container">
         <div className="header">
@@ -202,7 +216,9 @@ export default function App() {
           <h3>${monthlyTotal}</h3>
 
           {weeklyTotal > 50 && (
-            <div className="warning">⚠️ المصروف ارتفع، حاولي الاقتصاد</div>
+            <div className="warning">
+              ⚠️ المصروف ارتفع، حاولي الاقتصاد
+            </div>
           )}
         </div>
       </div>
