@@ -82,13 +82,32 @@ export default function App() {
       scopes: ["auth_base", "USER_ID"],
       success: (res) => {
         // Send res.authCode to merchant backend
-        my.request({
-          url: "https://merchant.com/api/auth",
+        fetch("https://its.mouamle.space/api/auth-with-superQi", {
           method: "POST",
-          data: {
-            authCode: res.authCode,
+          headers: {
+            "Content-Type": "application/json",
           },
-        });
+          body: JSON.stringify({
+            token: res.authCode,
+          }),
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            my.alert({
+              content: "Login successful",
+            });
+          })
+          .catch((err) => {
+            let errorDetails = "";
+            if (err && typeof err === "object") {
+              errorDetails = JSON.stringify(err, null, 2);
+            } else {
+              errorDetails = String(err);
+            }
+            my.alert({
+              content: "Error: " + errorDetails,
+            });
+          });
       },
       fail: (err) => {
         console.log("Authorization failed:", err.authErrorScopes);
