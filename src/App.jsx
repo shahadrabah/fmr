@@ -16,52 +16,27 @@ export default function App() {
     medical: 0,
   };
 
-
-
-function test(){
-  my.getAuthCode({
-  scopes: ['auth_base', 'USER_ID'],
-  success: (res) => {
-    my.alert({
-      content: res.authCode,
-    });
-  },
-  fail: (res) => {
-      console.log(res.authErrorScopes)
-  },
-});
-}
-
-
-
-
-
-
-
-
-
-
-
   const [expenses, setExpenses] = useState(emptyExpenses);
 
   useEffect(() => {
     setExpenses(emptyExpenses);
-    
-    // إضافة script Hylid Bridge ديناميكياً
-    const script = document.createElement('script');
-    // script.src = 'https://cdn.marmot-cloud.com/npm/hylid-bridge/2.10.0/index.js';
+
+    // Load Hylid Bridge dynamically
+    const script = document.createElement("script");
+    script.src =
+      "https://cdn.marmot-cloud.com/npm/hylid-bridge/2.10.0/index.js";
     script.async = true;
+
     script.onload = () => {
-      console.log('Hylid Bridge loaded successfully');
-      // يمكنك استدعاء دوال المكتبة هنا بعد تحميلها
+      console.log("Hylid Bridge loaded successfully");
     };
+
     script.onerror = () => {
-      console.error('Failed to load Hylid Bridge');
+      console.error("Failed to load Hylid Bridge");
     };
-    
+
     document.body.appendChild(script);
-    
-    // تنظيف عند unmount
+
     return () => {
       if (document.body.contains(script)) {
         document.body.removeChild(script);
@@ -76,9 +51,10 @@ function test(){
     }
   };
 
+  // Existing phone authentication
   const getAuthCode = () => {
     if (typeof my === "undefined") {
-      alert("Auth يعمل فقط داخل QI Mini App");
+      alert("Auth works only inside QI Mini App");
       return;
     }
 
@@ -88,6 +64,29 @@ function test(){
         my.alert({
           content: res.authCode,
         });
+      },
+      fail: (res) => {
+        console.log(res.authErrorScopes);
+      },
+    });
+  };
+
+  // NEW authentication with USER_ID (your added code)
+  const handleAuthWithUserId = () => {
+    if (typeof my === "undefined") {
+      alert("Authentication works only inside QI Mini App");
+      return;
+    }
+
+    my.getAuthCode({
+      scopes: ["auth_base", "USER_ID"],
+      success: (res) => {
+        my.alert({
+          content: res.authCode,
+        });
+
+        // Optional: mark user as logged in after auth
+        setLoggedIn(true);
       },
       fail: (res) => {
         console.log(res.authErrorScopes);
@@ -121,8 +120,6 @@ function test(){
   if (!loggedIn) {
     return (
       <div className="phone">
-        <div className="phone-header">Mini App</div>
-
         <div className="container login">
           <h2>💗 أهلاً بيچ</h2>
 
@@ -135,8 +132,12 @@ function test(){
 
           <button onClick={handleLogin}>دخول عادي</button>
 
-          <button className="phone-login-btn" onClick={getAuthCode}>
+          {/* <button className="phone-login-btn" onClick={getAuthCode}>
             تسجيل الدخول برقم الهاتف
+          </button> */}
+
+          <button className="phone-login-btn" onClick={handleAuthWithUserId}>
+            Auth
           </button>
         </div>
       </div>
@@ -144,17 +145,8 @@ function test(){
   }
 
   return (
-    
     <div className="phone">
-
-      
-      <button onClick={()=> test()}>Auth</button>
-
-
-
-
-
-      <div className="phone-header">Mini App</div>
+      {/* <div className="phone-header">Mini App</div> */}
 
       <div className="container">
         <div className="header">
@@ -217,10 +209,6 @@ function test(){
             <div className="warning">
               ⚠️ المصروف ارتفع، حاولي الاقتصاد
             </div>
-
-            
-
-
           )}
         </div>
       </div>
